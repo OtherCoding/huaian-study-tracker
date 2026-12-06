@@ -41,7 +41,7 @@
 1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → 生成新 Token：Repository access 选 Only select repositories 并勾选本仓库；Permissions 把 Contents 设为 Read and write。
 2. 打开工作台 →「计划设置与备份」→ 粘贴 Token →「绑定账号并开启」。
 
-仓库是公开的，备份分支里的进度任何人可见；介意的话，绑定时改填一个私有仓库名。
+仓库是公开的，备份分支里的进度任何人可见；介意的话，把 `site-config.js` 里的 `repo` 改成一个私有仓库名。
 
 ## 从本地版 / 旧地址迁移进度
 

@@ -1260,7 +1260,7 @@
     if (cloud) {
       boundInfo.textContent =
         `仓库 ${cloud.repo} · 分支 ${cloud.branch} · 账号 @${cloud.login}` +
-        (cloud.privateRepo ? "" : "。这是公开仓库：备份分支里的进度任何人可见，介意的话可改填一个私有仓库");
+        (cloud.privateRepo ? "" : "。这是公开仓库：备份分支里的进度任何人可见，介意的话可把 site-config.js 里的 repo 改成私有仓库");
     }
     renderCloudStatus(StudyStore.getStatus());
     renderSnapshots();
@@ -1286,7 +1286,6 @@
     initPacingPresets();
 
     document.getElementById("siteOwnerName").textContent = `@${(window.SITE_CONFIG || {}).owner || ""}`;
-    document.getElementById("cloudRepoInput").value = (window.SITE_CONFIG || {}).repo || "";
 
     document.getElementById("toggleGuidanceBtn").addEventListener("click", () => {
       document.getElementById("guidanceDrawer").classList.toggle("hidden");
@@ -1910,10 +1909,7 @@
       btn.disabled = true;
       btn.textContent = "正在核实账号…";
       try {
-        await StudyStore.connect({
-          token: document.getElementById("cloudTokenInput").value,
-          repo: document.getElementById("cloudRepoInput").value
-        });
+        await StudyStore.connect({ token: document.getElementById("cloudTokenInput").value });
         document.getElementById("cloudTokenInput").value = "";
         renderBackupPanel();
         showToast("已绑定 GitHub 账号，云端备份已开启");

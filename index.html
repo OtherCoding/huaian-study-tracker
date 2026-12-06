@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日工作台 · 淮安事业编高效备考作战室</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="workspace-layout">
+    <!-- 左侧工作台导航栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">每日工作台</h1>
+          <p class="brand-sub">淮安事业编 · 高效备考系统</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="today">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>今日作战室</span>
+        </button>
+        <button class="nav-item" data-tab="curriculum">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>考场战略与课程</span>
+        </button>
+        <button class="nav-item" data-tab="notes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>实战 · 闪卡 · 错题</span>
+          <span class="nav-badge hidden" id="srDueBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="schedule">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>日历与配速成长</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="exam-card" id="examCountdownChip" title="点击设置目标考试日期">
+          <div class="exam-card-label">目标考试倒计时（联考）</div>
+          <div class="exam-card-val" id="countdownText">点击设置日期</div>
+        </div>
+
+        <a class="course-portal-btn" href="http://student.shangerxue.com/#/course" target="_blank" rel="noopener noreferrer">
+          <span>打开网课学习平台</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+
+        <button class="settings-btn" id="openSettingsBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>计划设置与备份</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <div class="main-content">
+      <header class="workspace-header">
+        <div>
+          <h2 class="page-heading" id="pageHeading">今日作战室</h2>
+          <p class="page-subheading" id="pageSubheading">三段式高效闭环（输入→配速输出→复盘巩固）· 90分钟100题，第80分钟停笔涂卡</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-sm" id="enableNotifyBtn" title="开启浏览器桌面提醒">🔔 桌面提醒</button>
+          <button class="btn btn-outline btn-sm" id="toggleGuidanceBtn">
+            <span>教辅学习指导</span>
+            <span class="caret">▾</span>
+          </button>
+          <button class="btn btn-success btn-sm" id="copyCheckinBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>生成教辅打卡文案</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 四轮备考阶段条 + 摸底对比 -->
+      <section class="strategy-strip" id="strategyStrip">
+        <div class="rounds-bar" id="roundsBar"></div>
+        <div class="baseline-chip">
+          <span class="baseline-label">11-09 摸底</span>
+          <strong>40% · 18m</strong>
+          <span class="arrow">→</span>
+          <span class="baseline-target">目标 ≥80% · 7m</span>
+        </div>
+      </section>
+
+      <!-- 进度偏差预警横幅 -->
+      <div class="wakeup-banner hidden" id="wakeupBanner">
+        <div class="wakeup-banner-left">
+          <span class="wakeup-badge" id="wakeupLevelBadge">进度预警</span>
+          <span id="wakeupBannerText"></span>
+        </div>
+        <div class="wakeup-banner-actions">
+          <button class="btn btn-outline btn-xs" id="openWakeupModalBtn">打开追赶方案</button>
+        </div>
+      </div>
+
+      <!-- 老师提醒条 -->
+      <div class="teacher-banner" id="teacherAlert">
+        <span class="banner-dot"></span>
+        <div class="banner-text">
+          <strong>备考铁律：</strong>
+          <span id="teacherReminderText"></span>
+        </div>
+      </div>
+
+      <!-- 可折叠的完整学习指导 -->
+      <section class="guidance-drawer hidden" id="guidanceDrawer">
+        <div class="guidance-grid">
+          <div class="guidance-card">
+            <h3>职测第一阶段学习指导</h3>
+            <ul id="zhiceGuidanceList"></ul>
+          </div>
+          <div class="guidance-card">
+            <h3>综应第一阶段学习指导</h3>
+            <ul id="zongyingGuidanceList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: 今日作战室 -->
+      <main class="tab-panel active" id="tab-today">
+        <!-- KPI 卡片行 -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">职测预估卷面分</span>
+              <span class="kpi-pill">上岸线 ≥70分</span>
+            </div>
+            <div class="kpi-main">
+              <div class="kpi-num-group">
+                <strong id="predictedScoreVal">--</strong>
+                <span>/ 100分</span>
+              </div>
+              <span class="kpi-pill" id="predictedScoreStatus">待录入实测</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill emerald" id="predictedScoreBar"></div></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">今日输入量（课时 / 时长）</span>
+              <span class="kpi-pill" id="todayLessonBadge">目标 8-10 课 / 6h</span>
+            </div>
+            <div class="kpi-main">
+              <div class="kpi-num-group">
+                <strong id="todayLessonCount">0</strong>
+                <span>课 · <em id="todayHoursValue">0.0</em>h</span>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" id="lessonMinusBtn" aria-label="减少课时">−</button>
+                <button class="step-btn" id="lessonPlusBtn" aria-label="增加课时">+</button>
+                <button class="step-btn wide" id="minsAdd30Btn" title="手动增加30分钟">+30m</button>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill indigo" id="todayLessonBar"></div></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">一轮精讲总进度</span>
+              <span class="kpi-pill" id="overallLessonsText">0 / 217 节</span>
+            </div>
+            <div class="kpi-main">
+              <div class="kpi-num-group">
+                <strong id="overallPercent">0%</strong>
+                <span>模块 <em id="completedModulesCount">0</em>/<em id="totalModulesCount">37</em></span>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill violet" id="overallBar"></div></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">到期错题 & 打卡</span>
+              <span class="kpi-pill" id="todayDateLabel"></span>
+            </div>
+            <div class="kpi-main">
+              <div class="kpi-num-group">
+                <strong id="srDueCount">0</strong>
+                <span>题待二刷 · 连卡 <em id="streakCount">0</em> 天</span>
+              </div>
+            </div>
+            <div class="kpi-sub-hint">
+              <span id="todayCheckinStatus">继续加油</span> · <button class="link-btn" id="jumpToSrBtn">去复盘 →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 今日双栏：左侧三段式学习闭环 + 右侧考场配速计时环 -->
+        <div class="today-layout">
+          <div class="today-main-col">
+            <!-- 日期切换头 -->
+            <div class="warroom-date-bar">
+              <div class="panel-title-row">
+                <h3>今日三段式高效学习闭环</h3>
+                <span class="day-pill" id="currentDayPill">第 1 天</span>
+              </div>
+              <div class="panel-controls">
+                <button class="btn btn-outline btn-xs" id="prevDayBtn">前一天</button>
+                <button class="btn btn-outline btn-xs" id="goTodayBtn">今天</button>
+                <button class="btn btn-outline btn-xs" id="nextDayBtn">后一天</button>
+              </div>
+            </div>
+
+            <!-- Block 1: 高ROI主攻输入 + 立即重做例题 -->
+            <section class="card-panel block-panel block-1">
+              <div class="block-header">
+                <span class="block-tag tag-1">Block 1 · 约 3.0 小时</span>
+                <div>
+                  <h4>高权重主攻输入 + 听1节练1节</h4>
+                  <p class="panel-desc" id="scheduleModeDesc">先预习讲义 → 倍速听课 → 立即遮住答案重做课上例题</p>
+                </div>
+              </div>
+              <div id="todayZhiceContainer" class="tasks-stack"></div>
+            </section>
+
+            <!-- Block 2: 限时配速输出 + 到期错题 + 闪卡抽背 -->
+            <section class="card-panel block-panel block-2">
+              <div class="block-header">
+                <span class="block-tag tag-2">Block 2 · 约 1.5 小时</span>
+                <div>
+                  <h4>主动输出检验（到期错题二刷 + 高频闪卡抽背）</h4>
+                  <p class="panel-desc">只听课不输出留存率不足20%，每天必须清空到期错题并抽背核心规则</p>
+                </div>
+                <div style="margin-left:auto;display:flex;gap:6px">
+                  <button class="btn btn-outline btn-xs" id="goFlashcardBtn">⚡ 抽背闪卡</button>
+                  <button class="btn btn-primary btn-xs" id="goSrTabBtn">🔁 错题队列</button>
+                </div>
+              </div>
+              <div id="todaySrPreviewList" class="sr-preview-list"></div>
+            </section>
+
+            <!-- Block 3: 综应动笔实操 + 碎片反刍与每日监督 -->
+            <section class="card-panel block-panel block-3">
+              <div class="block-header">
+                <span class="block-tag tag-3">Block 3 · 约 1.5 小时</span>
+                <div>
+                  <h4>综应动笔实操 + 公基/时政碎片反刍</h4>
+                  <p class="panel-desc">综应同一道例题做2-3遍优化作答语言；碎片时间背法律/政治与人民日报评论</p>
+                </div>
+              </div>
+              <div id="todayZongyingContainer" class="tasks-stack" style="margin-bottom:14px"></div>
+              <div class="habits-grid" id="dailyHabitsList"></div>
+            </section>
+          </div>
+
+          <aside class="today-sidebar">
+            <!-- 考场配速 & 专注计时器 -->
+            <div class="card-panel timer-card">
+              <div class="panel-header compact">
+                <h3>专注 & 考场配速计时</h3>
+                <select id="pacingPresetSelect" class="select-input compact-select"></select>
+              </div>
+
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring" viewBox="0 0 160 160">
+                  <circle class="ring-bg" cx="80" cy="80" r="68" />
+                  <circle class="ring-progress" id="timerRingProgress" cx="80" cy="80" r="68" />
+                </svg>
+                <div class="timer-center">
+                  <div class="timer-display" id="timerDisplay">45:00</div>
+                  <div class="timer-sub" id="timerHint">准备开始</div>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button class="btn btn-primary btn-sm" id="timerStartBtn">开始计时</button>
+                <button class="btn btn-outline btn-sm" id="timerResetBtn">重置</button>
+                <button class="btn btn-outline btn-sm" id="timerSaveBtn">记入时长</button>
+              </div>
+
+              <!-- 快捷记录本次配速成绩 -->
+              <div class="pacing-log-box">
+                <div class="pacing-log-head">
+                  <span>录入限时做题实测（自动更新预估分）</span>
+                </div>
+                <form id="pacingLogForm" class="pacing-form">
+                  <select id="pacingSubjectInput" class="select-input">
+                    <option value="判断推理">判断推理 (标48s/题 · 35题)</option>
+                    <option value="言语理解">言语理解 (标48s/题 · 25题)</option>
+                    <option value="资料分析">资料分析 (标72s/题 · 10题)</option>
+                    <option value="常识判断">常识判断 (标30s/题 · 20题)</option>
+                    <option value="数量关系">数量关系 (标60s/题 · 10题)</option>
+                  </select>
+                  <div class="pacing-inputs">
+                    <input type="number" id="pacingTotalInput" class="text-input" placeholder="题数" min="1" max="100" required />
+                    <input type="number" id="pacingCorrectInput" class="text-input" placeholder="对题" min="0" max="100" required />
+                    <input type="number" id="pacingMinsInput" class="text-input" placeholder="分" min="1" max="120" required />
+                    <button type="submit" class="btn btn-primary btn-xs">记录</button>
+                  </div>
+                </form>
+                <div id="recentPacingList" class="recent-pacing-list"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- TAB 2: 考场战略与课程 -->
+      <main class="tab-panel" id="tab-curriculum">
+        <!-- 90分钟考场答题顺序 & 舍得战略 -->
+        <section class="card-panel" style="margin-bottom: 18px;">
+          <div class="panel-header">
+            <div>
+              <h3>90分钟考场答题顺序 & 舍得配速蓝图（100题，第80分钟停笔涂卡）</h3>
+              <p class="panel-desc">用第一梯队 70 题稳拿 53+ 分，第二梯队 30 题用「不纠结 + 蒙题保底」再拿 16+ 分 → 稳过 70 分线</p>
+            </div>
+          </div>
+          <div id="triageBlueprintGrid" class="triage-grid"></div>
+        </section>
+
+        <!-- 模块 ROI 与通关线 -->
+        <section class="card-panel" style="margin-bottom: 18px;">
+          <div class="panel-header">
+            <div>
+              <h3>各模块分值权重 · 实测通关线</h3>
+              <p class="panel-desc">实测正确率与单题耗时会自动更新此处状态</p>
+            </div>
+          </div>
+          <div class="roi-grid" id="roiGrid"></div>
+        </section>
+
+        <!-- 公基目录分层（对照图2手写标注） -->
+        <section class="card-panel" style="margin-bottom: 18px;">
+          <div class="panel-header">
+            <div>
+              <h3>公基考点分层推进（法律重点背 · 政治重点记 · 常识积累记）</h3>
+              <p class="panel-desc">点击章节胶囊标记已掌握，避免在低性价比考点平均用力</p>
+            </div>
+          </div>
+          <div class="gongji-grid" id="gongjiGrid"></div>
+        </section>
+
+        <!-- 全部精讲课程进度 -->
+        <div class="card-panel">
+          <div class="curriculum-toolbar">
+            <div class="subject-filters" id="subjectFilters">
+              <button class="filter-chip active" data-subject="ALL">全部科目</button>
+              <button class="filter-chip" data-subject="言语理解">言语理解</button>
+              <button class="filter-chip" data-subject="判断推理">判断推理</button>
+              <button class="filter-chip" data-subject="资料分析">资料分析</button>
+              <button class="filter-chip" data-subject="常识判断">常识判断</button>
+              <button class="filter-chip" data-subject="数量关系">数量关系</button>
+              <button class="filter-chip" data-subject="综应">综应</button>
+            </div>
+            <div class="status-filters">
+              <select id="statusFilterSelect" class="select-input">
+                <option value="ALL">全部状态</option>
+                <option value="todo">未开始</option>
+                <option value="doing">进行中</option>
+                <option value="done">一轮已完成</option>
+                <option value="round2">已标记二轮巩固</option>
+              </select>
+              <input type="text" id="curriculumSearch" class="text-input" placeholder="搜索知识点或课次..." />
+            </div>
+          </div>
+
+          <div class="subject-summary-bar" id="subjectSummaryBar"></div>
+          <div class="tasks-stack" id="curriculumList"></div>
+        </div>
+      </main>
+
+      <!-- TAB 3: 实战 · 闪卡 · 错题 -->
+      <main class="tab-panel" id="tab-notes">
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-subtab="hot">📖 10月时政热点背诵 (75条)</button>
+          <button class="subtab-btn" data-subtab="flashcards">⚡ 核心方法论 & 考点闪卡</button>
+          <button class="subtab-btn" data-subtab="quiz">📝 10月时政真题实战 (27题)</button>
+          <button class="subtab-btn" data-subtab="sr">🔁 错题间隔重复队列 (<span id="srTotalBadge">0</span>)</button>
+          <button class="subtab-btn" data-subtab="notebook">✍ 笔记 · 金句 · 手动错题</button>
+        </div>
+
+        <!-- Subtab: 10月时政热点挖空背诵 -->
+        <section class="subtab-panel active" id="subtab-hot">
+          <div class="card-panel">
+            <div class="panel-header">
+              <div>
+                <h3>2026年10月时政热点 · 挖空背诵（75条）</h3>
+                <p class="panel-desc">开启「挖空模式」后关键数字与名称会被遮住，先自己回忆再点击单个空位核对；背熟的一条点「已掌握」，没记住的送入错题队列按遗忘曲线复盘</p>
+              </div>
+              <div class="panel-controls">
+                <span class="kpi-pill" id="hotProgressPill">已掌握 0 / 75</span>
+              </div>
+            </div>
+
+            <div class="hot-toolbar">
+              <div class="hot-mode-group">
+                <label class="switch-label">
+                  <input type="checkbox" id="hotClozeToggle" />
+                  <span>🕳 挖空记忆模式</span>
+                </label>
+                <label class="switch-label">
+                  <input type="checkbox" id="hotOnlyTodoToggle" />
+                  <span>只看未掌握</span>
+                </label>
+                <button class="btn btn-outline btn-xs" id="hotRevealAllBtn">全部显示</button>
+                <button class="btn btn-outline btn-xs" id="hotHideAllBtn">全部遮住</button>
+                <button class="btn btn-outline btn-xs" id="hotRandomBtn">🎲 随机抽 5 条</button>
+                <button class="btn btn-outline btn-xs" id="hotClearFilterBtn">显示全部</button>
+              </div>
+              <input type="text" id="hotSearchInput" class="text-input hot-search" placeholder="搜索关键词（如：核光钟 / 十五五 / 4.6%）..." />
+            </div>
+
+            <div class="progress-track" style="margin:10px 0 4px">
+              <div class="progress-fill emerald" id="hotProgressBar" style="width:0%"></div>
+            </div>
+
+            <div class="subject-filters" id="hotCatFilters" style="margin:12px 0"></div>
+
+            <div id="hotspotList" class="hot-list"></div>
+          </div>
+        </section>
+
+        <!-- Subtab 0: 主动回忆闪卡 -->
+        <section class="subtab-panel" id="subtab-flashcards">
+          <div class="card-panel">
+            <div class="panel-header">
+              <div>
+                <h3>高频考点主动回忆闪卡（源自你的 FlowUs 笔记 + 10月时政重点）</h3>
+                <p class="panel-desc">先自己在脑中回忆答案，再点击卡片翻转核对；记不住的卡片一键送入间隔重复队列</p>
+              </div>
+              <span class="kpi-pill" id="flashcardProgressPill">共 8 张</span>
+            </div>
+            <div id="flashcardsGrid" class="flashcards-grid"></div>
+          </div>
+        </section>
+
+        <!-- Subtab 1: 10月时政真题实战 -->
+        <section class="subtab-panel" id="subtab-quiz">
+          <div class="card-panel">
+            <div class="panel-header">
+              <div>
+                <h3>2026年10月时政试题实战（共27题）</h3>
+                <p class="panel-desc">作答后自动判分并显示解析，做错的题目将自动进入「错题间隔重复队列」</p>
+              </div>
+              <div class="panel-controls">
+                <span class="kpi-pill" id="quizScoreBadge">未交卷</span>
+                <button class="btn btn-primary btn-sm" id="submitQuizBtn">交卷判分</button>
+                <button class="btn btn-outline btn-sm" id="resetQuizBtn">重新作答</button>
+              </div>
+            </div>
+            <div id="quizContainer" class="quiz-list"></div>
+          </div>
+        </section>
+
+        <!-- Subtab 2: 错题间隔重复队列 -->
+        <section class="subtab-panel" id="subtab-sr">
+          <div class="card-panel">
+            <div class="panel-header">
+              <div>
+                <h3>错题间隔重复复盘队列（1天 → 3天 → 7天 → 15天 → 30天）</h3>
+                <p class="panel-desc">标注错因后，按遗忘曲线到期复盘；遮住解析独立做对即可升级间隔</p>
+              </div>
+              <div class="note-filter-pills">
+                <button class="filter-chip active" data-srfilter="due">今日到期</button>
+                <button class="filter-chip" data-srfilter="all">全部错题</button>
+              </div>
+            </div>
+            <div id="srQueueList" class="sr-queue-list"></div>
+          </div>
+        </section>
+
+        <!-- Subtab 3: 笔记 · 金句 · 错题 -->
+        <section class="subtab-panel" id="subtab-notebook">
+          <div class="notes-grid">
+            <section class="card-panel">
+              <div class="panel-header">
+                <h3>新增备考记录</h3>
+              </div>
+              <form id="noteForm" class="note-form">
+                <div class="form-row">
+                  <label>记录类型</label>
+                  <select id="noteTypeInput" class="select-input">
+                    <option value="note">课堂学习笔记</option>
+                    <option value="quote">人民日报评论 / 时政金句</option>
+                    <option value="mistake">错题（同步加入间隔重复队列）</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>所属科目</label>
+                  <select id="noteSubjectInput" class="select-input">
+                    <option value="言语理解">言语理解</option>
+                    <option value="判断推理">判断推理</option>
+                    <option value="资料分析">资料分析</option>
+                    <option value="常识判断">常识判断</option>
+                    <option value="数量关系">数量关系</option>
+                    <option value="综应">综应</option>
+                    <option value="时政积累">时政积累</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>错因标签（若为错题）</label>
+                  <select id="noteReasonInput" class="select-input">
+                    <option value="知识点盲区">知识点盲区</option>
+                    <option value="审题失误">审题失误</option>
+                    <option value="技巧不熟">技巧不熟</option>
+                    <option value="超时放弃">超时放弃</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>标题 / 题干 / 金句出处</label>
+                  <input type="text" id="noteTitleInput" class="text-input" placeholder="例如：言语第05课 转折关系例题" required />
+                </div>
+                <div class="form-row">
+                  <label>详细内容 / 错因分析 / 规范表述</label>
+                  <textarea id="noteContentInput" class="textarea-input" rows="5" placeholder="写下老师讲题思路、易错点、精彩句子或事例..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">保存记录</button>
+              </form>
+            </section>
+
+            <section class="card-panel">
+              <div class="panel-header">
+                <h3>我的备考积累本</h3>
+                <div class="note-filter-pills">
+                  <button class="filter-chip active" data-notefilter="ALL">全部</button>
+                  <button class="filter-chip" data-notefilter="note">笔记</button>
+                  <button class="filter-chip" data-notefilter="quote">时政金句</button>
+                  <button class="filter-chip" data-notefilter="mistake">错题记录</button>
+                </div>
+              </div>
+              <div id="notesList" class="notes-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 4: 日历与配速成长 -->
+      <main class="tab-panel" id="tab-schedule">
+        <section class="card-panel" style="margin-bottom: 18px;">
+          <div class="panel-header">
+            <div>
+              <h3>配速与正确率成长轨迹（从 11-09 摸底 40%·108s/题 出发）</h3>
+              <p class="panel-desc">每一次限时训练都会沉淀在这里，用客观数据证明提速与提分</p>
+            </div>
+          </div>
+          <div id="pacingTrendList" class="pacing-trend-grid"></div>
+        </section>
+
+        <div class="schedule-layout">
+          <section class="card-panel">
+            <div class="panel-header">
+              <h3>每日打卡记录</h3>
+              <div class="legend">
+                <span class="legend-item"><i class="dot dot-full"></i> 达标</span>
+                <span class="legend-item"><i class="dot dot-part"></i> 已学</span>
+                <span class="legend-item"><i class="dot dot-none"></i> 未记</span>
+              </div>
+            </div>
+            <div class="calendar-header">
+              <button class="btn btn-outline btn-xs" id="calPrevMonth">◀</button>
+              <strong id="calMonthTitle">2026年11月</strong>
+              <button class="btn btn-outline btn-xs" id="calNextMonth">▶</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="calendar-day-detail" id="calendarDayDetail">点击日历中的日期查看当天打卡详情</div>
+          </section>
+
+          <section class="card-panel">
+            <div class="panel-header">
+              <div>
+                <h3>剩余课程全景排期表</h3>
+                <p class="panel-desc" id="totalPlanDaysLabel"></p>
+              </div>
+            </div>
+            <div class="roadmap-list" id="roadmapList"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 备考唤醒诊断弹窗 -->
+  <div class="modal-backdrop hidden" id="wakeupModal">
+    <div class="modal-card wakeup-modal-card">
+      <div class="modal-header">
+        <h3>⚠ 备考进度唤醒诊断</h3>
+        <button class="close-btn" id="closeWakeupBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="wakeup-intro" id="wakeupIntroText"></p>
+        <div class="wakeup-metrics-grid">
+          <div class="wakeup-metric">
+            <span>距上次学习</span>
+            <strong id="wkSleepDays">0 天</strong>
+          </div>
+          <div class="wakeup-metric">
+            <span>当前进度缺口</span>
+            <strong id="wkLagLessons">0 课时</strong>
+          </div>
+          <div class="wakeup-metric">
+            <span>预计一轮完成</span>
+            <strong id="wkProjectedDate">--</strong>
+          </div>
+        </div>
+        <div class="wakeup-gap-note" id="wkTopGapText"></div>
+        <div class="wakeup-actions-stack">
+          <button class="wakeup-action-btn primary" id="wkRebalanceBtn">
+            <strong>🔄 一键止损重排（推荐）</strong>
+            <span>把剩余未学课程从今天起重新排期，清零历史欠账感，聚焦今天任务</span>
+          </button>
+          <button class="wakeup-action-btn" id="wkMinimalBtn">
+            <strong>🚀 15分钟最低启动包（防放弃模式）</strong>
+            <span>今天状态差或太忙？先只做「2节核心课 + 5道错题/闪卡」，打破连续断卡</span>
+          </button>
+          <button class="wakeup-action-btn" id="wkHighRoiBtn">
+            <strong>🎯 压缩为高ROI冲刺模式</strong>
+            <span>自动跳过数量选学模块，优先集中火力攻克判断(35)+资料(10)+言语(25)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置与备份弹窗 -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>计划设置与数据备份</h3>
+        <button class="close-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>当前阶段开始日期</label>
+          <input type="date" id="settingStartDate" class="text-input" />
+        </div>
+        <div class="form-row">
+          <label>目标考试日期（用于左侧倒计时）</label>
+          <input type="date" id="settingExamDate" class="text-input" />
+        </div>
+        <div class="form-row">
+          <label>排期模式</label>
+          <select id="settingScheduleMode" class="select-input">
+            <option value="cross">职测 + 综应 交叉学习（推荐）</option>
+            <option value="sequential">按计划表顺序依次推进</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>每日目标课时 / 小时</label>
+          <div class="inline-inputs">
+            <input type="number" id="settingDailyLessons" class="text-input" min="1" max="20" />
+            <span>课时</span>
+            <input type="number" id="settingDailyHours" class="text-input" min="1" max="16" step="0.5" />
+            <span>小时</span>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="backup-actions">
+          <button class="btn btn-outline btn-sm" id="exportDataBtn">导出备份 (JSON)</button>
+          <label class="btn btn-outline btn-sm file-btn">
+            导入恢复
+            <input type="file" id="importDataInput" accept=".json" hidden />
+          </label>
+          <button class="btn btn-danger btn-sm" id="resetAllBtn">清空重置</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="plan-data.js"></script>
+  <script src="deep-data.js"></script>
+  <script src="shizheng-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

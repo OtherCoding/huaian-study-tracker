@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日工作台 · 淮安事业编高效备考作战室</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261206215324" />
 </head>
 <body>
   <div class="workspace-layout">
@@ -623,7 +623,7 @@
 
   <!-- 设置与备份弹窗 -->
   <div class="modal-backdrop hidden" id="settingsModal">
-    <div class="modal-card">
+    <div class="modal-card settings-modal-card">
       <div class="modal-header">
         <h3>计划设置与数据备份</h3>
         <button class="close-btn" id="closeSettingsBtn">✕</button>
@@ -654,6 +654,12 @@
           </div>
         </div>
         <hr class="divider" />
+        <div class="backup-owner">
+          <div class="backup-block-title">当前进度档案</div>
+          <strong id="backupOwnerName">本机档案</strong>
+          <div class="backup-hint" id="backupOwnerMeta"></div>
+          <div class="backup-hint">进度按浏览器隔离：别人打开这个网址，看到的是他自己的进度，互相看不到、也改不了。</div>
+        </div>
         <div class="backup-actions">
           <button class="btn btn-outline btn-sm" id="exportDataBtn">导出备份 (JSON)</button>
           <label class="btn btn-outline btn-sm file-btn">
@@ -662,6 +668,35 @@
           </label>
           <button class="btn btn-danger btn-sm" id="resetAllBtn">清空重置</button>
         </div>
+        <div class="backup-block">
+          <div class="backup-block-head">
+            <strong>云端备份（绑定你的 GitHub 账号）</strong>
+            <span class="meta-pill cloud-status off" id="cloudStatusPill">未开启</span>
+          </div>
+          <div class="backup-hint" id="cloudStatusText">开启后，每次改动自动备份到你自己的 GitHub 仓库；换设备、清空浏览器数据后都能恢复。</div>
+          <div class="form-cloud" id="cloudConfigForm">
+            <input type="password" id="cloudTokenInput" class="text-input" placeholder="GitHub Token（Fine-grained，仅授权本仓库 Contents 读写）" autocomplete="off" spellcheck="false" />
+            <input type="text" id="cloudRepoInput" class="text-input" spellcheck="false" />
+            <button class="btn btn-primary btn-sm" id="cloudConnectBtn">绑定账号并开启</button>
+            <div class="backup-hint">
+              只接受站点所有者 <span id="siteOwnerName"></span> 的 Token。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">点这里生成 Token</a>：Repository access 选 Only select repositories 并勾选本仓库；Permissions 里把 Contents 设为 Read and write。
+            </div>
+          </div>
+          <div class="backup-hint hidden" id="cloudBoundInfo"></div>
+          <div class="backup-actions hidden" id="cloudActions">
+            <button class="btn btn-outline btn-sm" id="cloudSyncNowBtn">立即备份到云端</button>
+            <button class="btn btn-outline btn-sm" id="cloudPullBtn">从云端恢复</button>
+            <button class="btn btn-danger btn-sm" id="cloudDisconnectBtn">断开</button>
+          </div>
+        </div>
+        <div class="backup-block">
+          <div class="backup-block-head">
+            <strong>历史快照</strong>
+            <button class="btn btn-outline btn-xs" id="toggleSnapshotsBtn">展开（0）</button>
+          </div>
+          <div class="backup-hint">每天第一次改动前、导入或清空前、被其他设备的进度覆盖前自动留存，出错随时可恢复。</div>
+          <div class="snapshot-list hidden" id="snapshotList"></div>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
@@ -669,11 +704,39 @@
     </div>
   </div>
 
+  <!-- 云端与本机进度冲突弹窗 -->
+  <div class="modal-backdrop hidden" id="conflictModal">
+    <div class="modal-card wakeup-modal-card">
+      <div class="modal-header">
+        <h3>云端与本机进度不一致</h3>
+      </div>
+      <div class="modal-body">
+        <div class="backup-hint">另一台设备也更新了进度。在你选择之前，两边的数据都不会被覆盖。</div>
+        <div class="wakeup-actions-stack">
+          <button class="wakeup-action-btn primary" id="conflictUseRemoteBtn">
+            <strong>使用云端进度</strong>
+            <span id="conflictRemoteDesc"></span>
+          </button>
+          <button class="wakeup-action-btn" id="conflictKeepLocalBtn">
+            <strong>保留本机进度并上传到云端</strong>
+            <span id="conflictLocalDesc"></span>
+          </button>
+          <button class="wakeup-action-btn" id="conflictLaterBtn">
+            <strong>稍后再决定</strong>
+            <span>两边先都保持不动，可稍后在「计划设置与备份」里处理</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
-  <script src="plan-data.js"></script>
-  <script src="deep-data.js"></script>
-  <script src="shizheng-data.js"></script>
-  <script src="app.js"></script>
+  <script src="site-config.js?v=20261206215324"></script>
+  <script src="plan-data.js?v=20261206215324"></script>
+  <script src="deep-data.js?v=20261206215324"></script>
+  <script src="shizheng-data.js?v=20261206215324"></script>
+  <script src="store.js?v=20261206215324"></script>
+  <script src="app.js?v=20261206215324"></script>
 </body>
 </html>

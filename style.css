@@ -1142,6 +1142,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
 }
 
 .close-btn {
@@ -1162,6 +1164,83 @@ body {
 .divider { border: none; border-top: 1px solid var(--border); }
 
 .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ====== 数据备份面板 ====== */
+.settings-modal-card { max-width: 560px; }
+
+.backup-owner,
+.backup-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 13px;
+}
+
+.backup-owner { background: var(--surface-muted); }
+
+.backup-block-title,
+.backup-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.backup-block-title { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+.backup-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.backup-hint a { color: var(--primary); }
+
+.form-cloud {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cloud-status.off { background: var(--surface-muted); }
+.cloud-status.idle,
+.cloud-status.pending { background: var(--amber-soft); color: #b45309; }
+.cloud-status.syncing { background: var(--primary-soft); color: var(--primary); }
+.cloud-status.synced { background: var(--emerald-soft); color: #047857; }
+.cloud-status.error,
+.cloud-status.conflict,
+.cloud-status.blocked { background: var(--danger-soft); color: var(--danger); }
+
+.snapshot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.snapshot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  background: var(--surface-muted);
+  font-size: 12.5px;
+}
+
+.snapshot-row > div {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
 
 .toast {
   position: fixed;

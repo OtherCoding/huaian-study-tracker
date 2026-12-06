@@ -1,5 +1,4 @@
 (function () {
-  const STORAGE_KEY = "shangerxue_study_tracker_v2";
   const PRE_DONE_YANYU = ["yanyu-1", "yanyu-2", "yanyu-3", "yanyu-4", "yanyu-5"];
   const RING_CIRCUMFERENCE = 2 * Math.PI * 68;
   const SR_INTERVALS = [1, 3, 7, 15, 30];
@@ -79,31 +78,81 @@
     };
   }
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("shangerxue_study_tracker_v1");
-      if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      const base = defaultState();
-      return {
-        ...base,
-        ...parsed,
-        settings: { ...base.settings, ...(parsed.settings || {}) },
-        archivedModules: Array.isArray(parsed.archivedModules) ? parsed.archivedModules : base.archivedModules,
-        completedLessons: { ...base.completedLessons, ...(parsed.completedLessons || {}) },
-        gongjiDone: parsed.gongjiDone || {},
-        pacingLogs: Array.isArray(parsed.pacingLogs) && parsed.pacingLogs.length ? parsed.pacingLogs : base.pacingLogs,
-        srQueue: Array.isArray(parsed.srQueue) ? parsed.srQueue : [],
-        quizAnswers: parsed.quizAnswers || {},
-        hotMastered: parsed.hotMastered || {},
-        hotClozeMode: !!parsed.hotClozeMode
-      };
-    } catch (e) {
-      return defaultState();
-    }
+  const asObject = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  const asArray = (v) => (Array.isArray(v) ? v : []);
+
+  // 把任意来源（本地、备份文件、快照、云端）的数据补齐成完整的 state。以后字段结构有变化，只改这里
+  function normalizeState(parsed) {
+    const src = asObject(parsed);
+    const base = defaultState();
+    return {
+      ...base,
+      ...src,
+      settings: { ...base.settings, ...asObject(src.settings) },
+      archivedModules: Array.isArray(src.archivedModules) ? src.archivedModules : base.archivedModules,
+      completedLessons: { ...base.completedLessons, ...asObject(src.completedLessons) },
+      completedExercises: asObject(src.completedExercises),
+      round2Done: asObject(src.round2Done),
+      gongjiDone: asObject(src.gongjiDone),
+      pacingLogs: asArray(src.pacingLogs).length ? src.pacingLogs : base.pacingLogs,
+      dailyLogs: asObject(src.dailyLogs),
+      notes: asArray(src.notes),
+      srQueue: asArray(src.srQueue),
+      quizAnswers: asObject(src.quizAnswers),
+      quizSubmitted: !!src.quizSubmitted,
+      hotMastered: asObject(src.hotMastered),
+      hotClozeMode: !!src.hotClozeMode
+    };
   }
 
-  let state = loadState();
+  // 是否有真实学习记录。判断一次「覆盖」会不会丢东西时用
+  function hasRealProgress(s) {
+    const src = asObject(s);
+    const someDone = (map) => Object.keys(asObject(map)).some((k) => map[k] === true || asArray(map[k]).length > 0);
+    const lessons = asObject(src.completedLessons);
+    const dailyLogs = asObject(src.dailyLogs);
+    const hasLessons = Object.keys(lessons).some((id) => !PRE_DONE_YANYU.includes(id) && asArray(lessons[id]).length > 0);
+    const hasLogs = Object.keys(dailyLogs).some((d) => {
+      const log = asObject(dailyLogs[d]);
+      return (log.lessons || 0) > 0 || (log.minutes || 0) > 0 || Object.values(asObject(log.habits)).some(Boolean);
+    });
+    return (
+      hasLessons ||
+      hasLogs ||
+      asArray(src.notes).length > 0 ||
+      asArray(src.srQueue).length > 0 ||
+      asArray(src.pacingLogs).length > 1 ||
+      Object.keys(asObject(src.quizAnswers)).length > 0 ||
+      someDone(src.hotMastered) ||
+      someDone(src.gongjiDone) ||
+      someDone(src.round2Done) ||
+      someDone(src.completedExercises)
+    );
+  }
+
+  function summarizeProgress(s) {
+    const src = asObject(s);
+    const lessons = asObject(src.completedLessons);
+    let total = 0;
+    let done = 0;
+    window.PLAN_ITEMS.forEach((item) => {
+      const n = item.lessonEnd - item.lessonStart + 1;
+      total += n;
+      done += Math.min(n, asArray(lessons[item.id]).length);
+    });
+    return `已学 ${done}/${total} 节 · 笔记 ${asArray(src.notes).length} 条 · 错题队列 ${asArray(src.srQueue).length} 条`;
+  }
+
+  const boot = StudyStore.init({ hasProgress: hasRealProgress });
+  let state = normalizeState(boot.data);
+
+  // 别的标签页或云端更新了进度：立刻采用并重绘，避免这个页面拿着旧数据把新进度覆盖掉
+  StudyStore.on("change", (data, source) => {
+    state = normalizeState(data);
+    renderAll();
+    if (source === "cloud") maybeShowWakeupModal();
+  });
+  StudyStore.on("error", (msg) => alert(msg));
   let viewDateStr = todayStr();
   let calendarMonthDate = new Date();
   let currentSubjectFilter = "ALL";
@@ -135,7 +184,7 @@
 
   function saveState() {
     touchActivity();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    StudyStore.save(state);
   }
 
   function showToast(msg) {
@@ -437,11 +486,11 @@
         (item) => `
       <div class="sr-preview-item">
         <div>
-          <span class="meta-pill">${item.subject}</span>
-          <span class="meta-pill">${item.reason}</span>
+          <span class="meta-pill">${escapeHtml(item.subject)}</span>
+          <span class="meta-pill">${escapeHtml(item.reason)}</span>
           <strong style="margin-left:4px">${escapeHtml(item.title).slice(0, 42)}...</strong>
         </div>
-        <button class="btn btn-outline btn-xs" data-action="sr-pass" data-sr-id="${item.id}">✓ 独立做对</button>
+        <button class="btn btn-outline btn-xs" data-action="sr-pass" data-sr-id="${escapeHtml(item.id)}">✓ 独立做对</button>
       </div>
     `
       )
@@ -498,7 +547,7 @@
         const isGood = acc >= 75 && secPerQ <= 55;
         return `
           <div class="pacing-row ${isGood ? "pass" : "warn"}">
-            <span>${p.date.slice(5)} · ${p.subject} (${p.correct}/${p.total})</span>
+            <span>${escapeHtml(String(p.date).slice(5))} · ${escapeHtml(p.subject)} (${p.correct}/${p.total})</span>
             <strong>${acc}% · ${secPerQ}秒/题</strong>
           </div>
         `;
@@ -656,8 +705,8 @@
         return `
           <div class="trend-card">
             <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-              <strong>${p.subject}</strong>
-              <span style="color:var(--text-muted)">${p.date}</span>
+              <strong>${escapeHtml(p.subject)}</strong>
+              <span style="color:var(--text-muted)">${escapeHtml(p.date)}</span>
             </div>
             <div>正确率：<strong>${acc}%</strong> (${p.correct}/${p.total}) · <strong>${sec}秒/题</strong></div>
           </div>
@@ -897,28 +946,28 @@
           <div class="sr-card">
             <div class="task-card-top">
               <div class="task-badges">
-                <span class="meta-pill">${item.subject}</span>
-                <span class="meta-pill">${item.reason}</span>
-                <span class="meta-pill">当前间隔 ${intervalDays}天 · 已复习 ${item.reviews}次</span>
+                <span class="meta-pill">${escapeHtml(item.subject)}</span>
+                <span class="meta-pill">${escapeHtml(item.reason)}</span>
+                <span class="meta-pill">当前间隔 ${intervalDays}天 · 已复习 ${escapeHtml(item.reviews)}次</span>
               </div>
-              <span class="meta-pill">${isDue ? "今日到期" : `下次：${item.nextReviewDate}`}</span>
+              <span class="meta-pill">${isDue ? "今日到期" : `下次：${escapeHtml(item.nextReviewDate)}`}</span>
             </div>
             <div class="note-card-title">${escapeHtml(item.title)}</div>
             ${
               isRevealed
                 ? `<div class="quiz-analysis">${escapeHtml(item.content)}</div>`
-                : `<button class="btn btn-outline btn-xs" style="margin-top:6px" data-action="sr-reveal" data-sr-id="${item.id}">👁 先自己回忆，再点击查看解析</button>`
+                : `<button class="btn btn-outline btn-xs" style="margin-top:6px" data-action="sr-reveal" data-sr-id="${escapeHtml(item.id)}">👁 先自己回忆，再点击查看解析</button>`
             }
             <div class="sr-card-actions">
-              <select class="select-input" data-action="sr-reason" data-sr-id="${item.id}">
+              <select class="select-input" data-action="sr-reason" data-sr-id="${escapeHtml(item.id)}">
                 ${["知识点盲区", "审题失误", "技巧不熟", "超时放弃"]
                   .map((r) => `<option value="${r}" ${item.reason === r ? "selected" : ""}>错因：${r}</option>`)
                   .join("")}
               </select>
               <div style="display:flex;gap:6px">
-                <button class="btn btn-success btn-xs" data-action="sr-pass" data-sr-id="${item.id}">✓ 独立做对 (升级间隔)</button>
-                <button class="btn btn-danger btn-xs" data-action="sr-fail" data-sr-id="${item.id}">✗ 仍不会 (明日重刷)</button>
-                <button class="btn btn-outline btn-xs" data-action="sr-del" data-sr-id="${item.id}">移除</button>
+                <button class="btn btn-success btn-xs" data-action="sr-pass" data-sr-id="${escapeHtml(item.id)}">✓ 独立做对 (升级间隔)</button>
+                <button class="btn btn-danger btn-xs" data-action="sr-fail" data-sr-id="${escapeHtml(item.id)}">✗ 仍不会 (明日重刷)</button>
+                <button class="btn btn-outline btn-xs" data-action="sr-del" data-sr-id="${escapeHtml(item.id)}">移除</button>
               </div>
             </div>
           </div>
@@ -941,11 +990,11 @@
       <div class="note-card">
         <div class="note-card-head">
           <div>
-            <span class="meta-pill">${typeLabels[n.type] || n.type}</span>
-            <span class="meta-pill">${n.subject}</span>
-            <span style="font-size:11.5px;color:var(--text-muted);margin-left:4px">${n.createdAt}</span>
+            <span class="meta-pill">${escapeHtml(typeLabels[n.type] || n.type)}</span>
+            <span class="meta-pill">${escapeHtml(n.subject)}</span>
+            <span style="font-size:11.5px;color:var(--text-muted);margin-left:4px">${escapeHtml(n.createdAt)}</span>
           </div>
-          <button class="btn btn-outline btn-xs" data-action="delete-note" data-note-id="${n.id}">删除</button>
+          <button class="btn btn-outline btn-xs" data-action="delete-note" data-note-id="${escapeHtml(n.id)}">删除</button>
         </div>
         <div class="note-card-title">${escapeHtml(n.title)}</div>
         <div class="note-card-content">${escapeHtml(n.content)}</div>
@@ -955,8 +1004,21 @@
       .join("");
   }
 
+  // 同时转义引号：进度数据可能来自备份文件或云端，拼进 HTML 属性前也必须安全
   function escapeHtml(str) {
-    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function maybeShowWakeupModal() {
+    const modal = document.getElementById("wakeupModal");
+    if (diagnoseProgress().level === "urgent" && state.wakeupHandledDate !== todayStr() && modal.classList.contains("hidden")) {
+      modal.classList.remove("hidden");
+    }
   }
 
   function diagnoseProgress() {
@@ -1128,8 +1190,103 @@
     showToast(`已将 ${mins} 分钟专注时长记入 ${viewDateStr}`);
   }
 
+  // ===== 数据备份面板 =====
+
+  const CLOUD_STATUS_LABEL = {
+    off: "未开启",
+    idle: "未备份",
+    pending: "待备份",
+    syncing: "同步中",
+    synced: "已同步",
+    error: "备份失败",
+    conflict: "待处理",
+    blocked: "已拦截"
+  };
+
+  function fmtDateTime(ts) {
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function renderCloudStatus(status) {
+    const pill = document.getElementById("cloudStatusPill");
+    pill.textContent = CLOUD_STATUS_LABEL[status.kind] || "未知";
+    pill.className = `meta-pill cloud-status ${status.kind}`;
+    document.getElementById("cloudStatusText").textContent = status.text;
+  }
+
+  let snapshotsExpanded = false;
+
+  function renderSnapshots() {
+    const items = StudyStore.listSnapshots();
+    const listEl = document.getElementById("snapshotList");
+    listEl.classList.toggle("hidden", !snapshotsExpanded);
+    document.getElementById("toggleSnapshotsBtn").textContent = snapshotsExpanded ? "收起" : `展开（${items.length}）`;
+    if (!snapshotsExpanded) return;
+    if (!items.length) {
+      listEl.innerHTML = `<div class="note-card">暂无快照。每天第一次改动前、导入或清空前，会自动留存一份。</div>`;
+      return;
+    }
+    listEl.innerHTML = items
+      .map(
+        (s) => `
+      <div class="snapshot-row">
+        <div>
+          <strong>${fmtDateTime(s.at)}</strong>
+          <span class="meta-pill">${escapeHtml(s.label)}</span>
+          <span class="backup-hint">${summarizeProgress(s.data)}</span>
+        </div>
+        <button class="btn btn-outline btn-xs" data-snapshot-action="restore" data-snapshot-id="${escapeHtml(s.id)}">恢复</button>
+        <button class="btn btn-danger btn-xs" data-snapshot-action="delete" data-snapshot-id="${escapeHtml(s.id)}">删除</button>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  function renderBackupPanel() {
+    const updatedAt = StudyStore.getUpdatedAt();
+    document.getElementById("backupOwnerName").textContent = StudyStore.ownerLabel(StudyStore.getOwner());
+    document.getElementById("backupOwnerMeta").textContent = updatedAt
+      ? `最近记录：${fmtDateTime(updatedAt)} · 更新部署、刷新页面都不会丢失`
+      : "还没有学习记录。打卡后会自动保存在这个浏览器里";
+
+    const cloud = StudyStore.currentCloud();
+    document.getElementById("cloudConfigForm").classList.toggle("hidden", !!cloud);
+    document.getElementById("cloudActions").classList.toggle("hidden", !cloud);
+    const boundInfo = document.getElementById("cloudBoundInfo");
+    boundInfo.classList.toggle("hidden", !cloud);
+    if (cloud) {
+      boundInfo.textContent =
+        `仓库 ${cloud.repo} · 分支 ${cloud.branch} · 账号 @${cloud.login}` +
+        (cloud.privateRepo ? "" : "。这是公开仓库：备份分支里的进度任何人可见，介意的话可改填一个私有仓库");
+    }
+    renderCloudStatus(StudyStore.getStatus());
+    renderSnapshots();
+  }
+
+  let pendingConflict = null;
+
+  function hideConflictModal() {
+    document.getElementById("conflictModal").classList.add("hidden");
+    pendingConflict = null;
+  }
+
+  function showConflictModal(conflict) {
+    pendingConflict = conflict;
+    document.getElementById("conflictRemoteDesc").textContent =
+      `云端 · 记录于 ${fmtDateTime(conflict.remote.updatedAt)} · ${summarizeProgress(conflict.remote.data)}`;
+    document.getElementById("conflictLocalDesc").textContent =
+      `本机 · 记录于 ${fmtDateTime(conflict.local.updatedAt)} · ${summarizeProgress(conflict.local.data)}`;
+    document.getElementById("conflictModal").classList.remove("hidden");
+  }
+
   function initEvents() {
     initPacingPresets();
+
+    document.getElementById("siteOwnerName").textContent = `@${(window.SITE_CONFIG || {}).owner || ""}`;
+    document.getElementById("cloudRepoInput").value = (window.SITE_CONFIG || {}).repo || "";
 
     document.getElementById("toggleGuidanceBtn").addEventListener("click", () => {
       document.getElementById("guidanceDrawer").classList.toggle("hidden");
@@ -1652,6 +1809,7 @@
       document.getElementById("settingScheduleMode").value = state.settings.scheduleMode;
       document.getElementById("settingDailyLessons").value = state.settings.dailyLessonsTarget;
       document.getElementById("settingDailyHours").value = state.settings.dailyHoursTarget;
+      renderBackupPanel();
       modal.classList.remove("hidden");
     }
 
@@ -1672,7 +1830,8 @@
     });
 
     document.getElementById("exportDataBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const payload = StudyStore.exportEnvelope() || { schema: 1, updatedAt: null, owner: null, data: state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1683,43 +1842,160 @@
 
     document.getElementById("importDataInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
+      e.target.value = ""; // 允许再次选择同一个文件
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          state = { ...defaultState(), ...parsed };
-          saveState();
-          renderAll();
-          modal.classList.add("hidden");
-          showToast("备份数据恢复成功");
-        } catch (err) {
-          alert("导入失败：JSON 文件格式无效");
+        const result = StudyStore.parseImported(String(reader.result));
+        if (!result.ok) {
+          alert(`导入失败：${result.error}`);
+          return;
         }
+        // 先核对这份备份是谁的：不是本档案的，必须本人确认才覆盖
+        const notice = StudyStore.importNotice(result);
+        if (notice && !confirm(notice)) return;
+        const kept = StudyStore.takeSnapshot("导入备份前自动留存");
+        state = normalizeState(result.data);
+        saveState();
+        renderAll();
+        modal.classList.add("hidden");
+        showToast(kept ? "备份数据恢复成功，覆盖前的进度已存入历史快照" : "备份数据恢复成功");
       };
       reader.readAsText(file);
     });
 
     document.getElementById("resetAllBtn").addEventListener("click", () => {
-      if (confirm("确定要清空所有打卡记录、课时进度和笔记吗？")) {
+      if (confirm("确定要清空所有打卡记录、课时进度和笔记吗？\n\n清空前会自动留一份快照，需要时可以恢复。")) {
+        const kept = StudyStore.takeSnapshot("清空前自动留存");
         state = defaultState();
         saveState();
         renderAll();
         modal.classList.add("hidden");
-        showToast("已重置全部数据");
+        showToast(kept ? "已重置，需要找回时到「计划设置与备份 → 历史快照」" : "已重置全部数据");
       }
+    });
+
+    document.getElementById("toggleSnapshotsBtn").addEventListener("click", () => {
+      snapshotsExpanded = !snapshotsExpanded;
+      renderSnapshots();
+    });
+
+    document.getElementById("snapshotList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-snapshot-action]");
+      if (!btn) return;
+      const id = btn.dataset.snapshotId;
+      if (btn.dataset.snapshotAction === "delete") {
+        if (confirm("删除这份快照？")) {
+          StudyStore.deleteSnapshot(id);
+          renderSnapshots();
+        }
+        return;
+      }
+      const snap = StudyStore.getSnapshot(id);
+      if (!snap) return;
+      if (!confirm(`恢复到 ${fmtDateTime(snap.at)} 的进度？\n\n当前进度会先自动留一份快照，可以再恢复回来。`)) return;
+      StudyStore.takeSnapshot("回滚到历史快照前自动留存");
+      state = normalizeState(snap.data);
+      saveState();
+      renderAll();
+      renderBackupPanel();
+      showToast("已恢复到历史快照");
+    });
+
+    StudyStore.on("status", renderCloudStatus);
+    StudyStore.on("conflict", showConflictModal);
+
+    document.getElementById("cloudConnectBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("cloudConnectBtn");
+      btn.disabled = true;
+      btn.textContent = "正在核实账号…";
+      try {
+        await StudyStore.connect({
+          token: document.getElementById("cloudTokenInput").value,
+          repo: document.getElementById("cloudRepoInput").value
+        });
+        document.getElementById("cloudTokenInput").value = "";
+        renderBackupPanel();
+        showToast("已绑定 GitHub 账号，云端备份已开启");
+        const result = await StudyStore.syncNow();
+        if (result && (result.message || result.error)) showToast(result.message || result.error);
+      } catch (err) {
+        alert(`连接失败：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "绑定账号并开启";
+      }
+    });
+
+    document.getElementById("cloudSyncNowBtn").addEventListener("click", async () => {
+      const result = await StudyStore.syncNow();
+      if (!result || result.busy) return showToast("正在同步中，请稍候");
+      if (result.conflict) return; // 冲突弹窗已弹出
+      if (result.blocked || result.error) return showToast(result.message || result.error);
+      if (result.pushed) return showToast("已备份到云端");
+      if (result.pulled) return showToast("已同步其他设备上的最新进度");
+      if (result.missing) return showToast("云端还没有备份，开始记录后会自动备份");
+      showToast("云端与本机进度一致");
+    });
+
+    document.getElementById("cloudPullBtn").addEventListener("click", async () => {
+      if (!confirm("用云端备份覆盖本机当前进度？\n\n覆盖前会自动留一份快照。")) return;
+      const result = await StudyStore.syncNow({ forcePull: true });
+      if (result && result.pulled) {
+        renderBackupPanel();
+        showToast("已从云端恢复");
+      } else if (result && result.missing) {
+        showToast("云端还没有备份");
+      } else if (result && (result.message || result.error)) {
+        showToast(result.message || result.error);
+      }
+    });
+
+    document.getElementById("cloudDisconnectBtn").addEventListener("click", () => {
+      if (!confirm("断开后不再自动备份到云端，本机进度不受影响。确定断开？")) return;
+      StudyStore.disconnect();
+      renderBackupPanel();
+      showToast("已断开云端备份");
+    });
+
+    document.getElementById("conflictUseRemoteBtn").addEventListener("click", async () => {
+      if (!pendingConflict) return;
+      try {
+        await pendingConflict.useRemote();
+        hideConflictModal();
+        showToast("已改用云端进度，本机原进度已存入历史快照");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("conflictKeepLocalBtn").addEventListener("click", async () => {
+      if (!pendingConflict) return;
+      try {
+        await pendingConflict.keepLocal();
+        hideConflictModal();
+        showToast("已保留本机进度并上传云端");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("conflictLaterBtn").addEventListener("click", () => {
+      if (pendingConflict) pendingConflict.later();
+      hideConflictModal();
     });
   }
 
   initEvents();
   updateTimerDisplay();
   renderAll();
+  maybeShowWakeupModal();
 
-  // Check on open: popup wakeup modal if urgent and not yet handled today
-  const openDiag = diagnoseProgress();
-  if (openDiag.level === "urgent" && state.wakeupHandledDate !== todayStr()) {
-    document.getElementById("wakeupModal").classList.remove("hidden");
+  if (boot.corrupt) {
+    alert("本地进度数据读取异常：读不出来的原始数据已单独留底，没有丢弃。请先到「计划设置与备份」导出备份，并检查历史快照。");
   }
+
+  const openDiag = diagnoseProgress();
   if ("Notification" in window && Notification.permission === "granted" && openDiag.level !== "ok") {
     new Notification("每日工作台 · 进度提醒", {
       body: `距上次学习 ${openDiag.daysSinceLastStudy} 天，当前落后 ${openDiag.lagLessons} 课时，点击回到工作台。`

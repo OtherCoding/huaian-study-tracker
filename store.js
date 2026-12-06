@@ -447,7 +447,8 @@
     }
 
     const info = await ghRequest(token, `/repos/${repo}`);
-    if (!info.permissions || !info.permissions.push) {
+    // 仓库的 permissions.push 对 Fine-grained Token 不一定如实反映：这类 Token 以真正写入时的结果为准
+    if (!token.startsWith("github_pat_") && (!info.permissions || !info.permissions.push)) {
       throw new Error("Token 对这个仓库没有写入权限，请确认已勾选 Contents: Read and write");
     }
 
